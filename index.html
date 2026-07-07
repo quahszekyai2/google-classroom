@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>EaglercraftX Launcher</title>
+		<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+			<style>
+    :root {
+      --green: #00ff88;
+      --dark-green: #00cc66;
+      --dim-green: #00ff8844;
+      --bg: #050d05;
+      --panel: #0a150a;
+      --border: #1a3a1a;
+      --text: #c8ffc8;
+      --muted: #4a8a4a;
+      --red: #ff4444;
+      --gold: #ffd700;
+    }
+ 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text);
+    }
+
+				<a href=
+ 
+    /* ── LAUNCHER SCREEN ── */
+    #launcher {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      background: var(--bg);
+      overflow: hidden;
+    }
+ 
+    /* pixel-rain background */
+    #launcher canvas {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+ 
+    .launcher-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      width: 100%;
+      max-width: 700px;
+      padding: 0 20px;
+    }
+ 
+    .logo {
+      text-align: center;
+    }
+ 
+    .logo h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(14px, 3vw, 26px);
+      color: var(--green);
+      text-shadow: 0 0 20px var(--green), 0 0 40px var(--dark-green);
+      letter-spacing: 2px;
+      line-height: 1.6;
+      animation: flicker 4s infinite;
+    }
+ 
+    .logo .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+ 
+    @keyframes flicker {
+      0%,100% { opacity: 1; }
+      92% { opacity: 1; }
+      93% { opacity: 0.6; }
+      94% { opacity: 1; }
+      96% { opacity: 0.8; }
+      97% { opacity: 1; }
+    }
+ 
+    /* version selector */
+    .version-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px;
+    }
+ 
+    .vtab {
+      padding: 8px 20px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      cursor: pointer;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+      letter-spacing: 1px;
+    }
+ 
+    .vtab.active {
+      background: var(--dim-green);
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 10px var(--dim-green);
+    }
+ 
+    .vtab:hover:not(.active) {
+      border-color: var(--border);
+      color: var(--text);
+    }
+ 
+    /* server panel */
+    .server-panel {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+ 
+    .server-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+ 
+    .server-list {
+      max-height: 200px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+ 
+    .server-list::-webkit-scrollbar { width: 4px; }
+    .server-list::-webkit-scrollbar-track { background: transparent; }
+    .server-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+ 
+    .server-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #0f1f0f;
+      transition: background 0.15s;
+      gap: 10px;
+    }
+ 
+    .server-item:hover { background: #0f1f0f; }
+    .server-item.selected { background: #0a2a0a; border-left: 3px solid var(--green); }
+ 
+    .server-item .s-name {
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+ 
+    .server-item .s-addr {
+      font-size: 9px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+ 
+    .server-item .del-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+ 
+    .server-item:hover .del-btn { opacity: 1; }
+ 
+    /* add server row */
+    .add-server-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: #060e06;
+    }
+ 
+    .add-server-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      padding: 7px 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+ 
+    .add-server-row input:focus { border-color: var(--green); }
+    .add-server-row input::placeholder { color: var(--muted); }
+ 
+    .add-server-row button {
+      background: var(--dim-green);
+      border: 1px solid var(--green);
+      border-radius: 4px;
+      color: var(--green);
+      padding: 7px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+ 
+    .add-server-row button:hover { background: #00ff8866; }
+ 
+    /* launch buttons */
+    .launch-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+ 
+    .btn-launch {
+      flex: 1;
+      padding: 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      border-radius: 6px;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .btn-launch::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #fff2 0%, transparent 60%);
+      pointer-events: none;
+    }
+ 
+    .btn-primary {
+      background: #001a00;
+      border: 2px solid var(--green);
+      color: var(--green);
+      box-shadow: 0 0 15px var(--dim-green);
+    }
+ 
+    .btn-primary:hover {
+      background: #002a00;
+      box-shadow: 0 0 25px var(--green);
+      transform: translateY(-2px);
+    }
+ 
+    .btn-secondary {
+      background: #0a0a00;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 10px #ffd70033;
+    }
+ 
+    .btn-secondary:hover {
+      background: #1a1a00;
+      box-shadow: 0 0 20px #ffd70066;
+      transform: translateY(-2px);
+    }
+ 
+    .btn-launch:active { transform: translateY(0); }
+ 
+    /* status bar */
+    .status-bar {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+ 
+    .status-bar span { color: var(--green); }
+ 
+    /* ── GAME SCREEN ── */
+    #game-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 50;
+      background: #000;
+    }
+ 
+    #game-screen.active { display: block; }
+ 
+    #game_frame {
+      width: 100%;
+      height: 100%;
+    }
+ 
+    /* back button */
+    #back-btn {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 200;
+      background: #000a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.4;
+    }
+ 
+    #back-btn:hover { opacity: 1; color: var(--green); border-color: var(--green); }
+ 
+    /* loading overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 300;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+ 
+    #loading-overlay.active { display: flex; }
+ 
+    .loading-text {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      color: var(--green);
+      animation: pulse 1s infinite;
+    }
+ 
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+ 
+    .progress-bar-outer {
+      width: 300px;
+      height: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+ 
+    .progress-bar-inner {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.3s;
+      box-shadow: 0 0 8px var(--green);
+    }
+ 
+    .loading-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+  
+				</style>
+			</head>
+			<body>
+				<!-- LAUNCHER UI -->
+				<div id="launcher">
+					<canvas id="rain-canvas"></canvas>
+					<div class="launcher-inner">
+						<div class="logo">
+							<h1>EAGLERCRAFT</h1>
+							<div class="sub">Browser Edition Launcher</div>
+						</div>
+						<!-- Version Tabs -->
+						<div class="version-tabs">
+							<button class="vtab active" onclick="setVersion('1.8.8', this)">1.8.8</button>
+							<button class="vtab" onclick="setVersion('1.12.2', this)">1.12.2</button>
+						</div>
+						<!-- Server List -->
+						<div class="server-panel">
+							<div class="server-panel-header">
+								<span>⬡ SERVER LIST</span>
+								<span id="server-count">— servers</span>
+							</div>
+							<div class="server-list" id="server-list"></div>
+							<div class="add-server-row">
+								<input type="text" id="srv-name" placeholder="Server name..." />
+								<input type="text" id="srv-addr" placeholder="wss://address..." />
+								<button onclick="addCustomServer()">+ ADD</button>
+							</div>
+						</div>
+						<!-- Launch Buttons -->
+						<div class="launch-row">
+							<button class="btn-launch btn-primary" onclick="launchInPage()">▶ PLAY</button>
+							<button class="btn-launch btn-secondary" onclick="launchNewTab()">⊞ NEW TAB</button>
+						</div>
+						<div class="status-bar">selected: 
+							<span id="selected-label">none — will use default servers</span>
+						</div>
+					</div>
+				</div>
+				<!-- LOADING OVERLAY -->
+				<div id="loading-overlay">
+					<div class="loading-text">LOADING...</div>
+					<div class="progress-bar-outer">
+						<div class="progress-bar-inner" id="progress-bar"></div>
+					</div>
+					<div class="loading-sub" id="loading-sub">Fetching game files</div>
+				</div>
+				<!-- GAME SCREEN -->
+				<div id="game-screen">
+					<button id="back-btn" onclick="goBack()">← BACK</button>
+					<div id="game_frame"></div>
+				</div>
+				<script>
+  // ── PIXEL RAIN ──
+  (function() {
+    const canvas = document.getElementById('rain-canvas');
+    const ctx = canvas.getContext('2d');
+    let cols, drops;
+    const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ◆■□▪▫';
+ 
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      cols = Math.floor(canvas.width / 18);
+      drops = Array(cols).fill(0);
+    }
+ 
+    function draw() {
+      ctx.fillStyle = 'rgba(5,13,5,0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff88';
+      ctx.font = '13px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 18, drops[i] * 18);
+        if (drops[i] * 18 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+ 
+    resize();
+    window.addEventListener('resize', resize);
+    setInterval(draw, 50);
+  })();
+ 
+  // ── STATE ──
+  let currentVersion = '1.8.8';
+  let selectedServer = null;
+ 
+  const DEFAULT_188 = [
+    { name: 'ArchMC', addr: 'wss://mc.arch.lol/' },
+    { name: 'Zentic', addr: 'wss://zentic.org/' },
+    { name: 'EaglerNetwork', addr: 'wss://play.eaglernet.net' },
+    { name: 'Aeon', addr: 'wss://aeon-network.net/1.8' },
+    { name: 'CrystalPvP', addr: 'wss://mc.crystalpvp.cc' },
+    { name: 'EverCraft', addr: 'wss://mc.evercraft.org' },
+    { name: 'AssPixel', addr: 'wss://mc.asspixel.net' },
+    { name: 'Ayunboom', addr: 'wss://sus.shhnowisnottheti.me' },
+    { name: 'LegendSMP 2.0', addr: 'wss://legendsmp.minecraft.pe' },
+    { name: 'Blobcraft', addr: 'wss://blobcraft.minecraft.pe' },
+    { name: 'AsianF4rmer', addr: 'wss://asianf4rmer.minecraft.pe/' },
+  ];
+ 
+  const DEFAULT_1122 = [
+    { name: 'Seal Central', addr: 'wss://mc.sealcentral.co' },
+    { name: 'EaglerNetwork', addr: 'wss://1.12.eaglernet.net' },
+    { name: 'Zentic 1.12', addr: 'wss://1.12.zentic.org/' },
+  ];
+ 
+  let customServers188 = JSON.parse(localStorage.getItem('custom_188') || '[]');
+  let customServers1122 = JSON.parse(localStorage.getItem('custom_1122') || '[]');
+ 
+  function getServers() {
+    return currentVersion === '1.8.8'
+      ? [...DEFAULT_188, ...customServers188]
+      : [...DEFAULT_1122, ...customServers1122];
+  }
+ 
+  function saveCustom() {
+    localStorage.setItem('custom_188', JSON.stringify(customServers188));
+    localStorage.setItem('custom_1122', JSON.stringify(customServers1122));
+  }
+ 
+  function renderServers() {
+    const list = document.getElementById('server-list');
+    const servers = getServers();
+    const defaults = currentVersion === '1.8.8' ? DEFAULT_188 : DEFAULT_1122;
+    list.innerHTML = '';
+    servers.forEach((s, i) => {
+      const isCustom = i >= defaults.length;
+      const div = document.createElement('div');
+      div.className = 'server-item' + (selectedServer && selectedServer.addr === s.addr ? ' selected' : '');
+      div.onclick = () => selectServer(s);
+      div.innerHTML = `
+        
+					<span class="s-name">${s.name}</span>
+					<span class="s-addr">${s.addr}</span>
+        ${isCustom ? `
+					<button class="del-btn" title="Remove" onclick="removeServer(event,'${s.addr}')">✕</button>` : ''}
+      `;
+      list.appendChild(div);
+    });
+    document.getElementById('server-count').textContent = servers.length + ' servers';
+  }
+ 
+  function selectServer(s) {
+    selectedServer = selectedServer && selectedServer.addr === s.addr ? null : s;
+    document.getElementById('selected-label').textContent = selectedServer
+      ? selectedServer.name + ' — ' + selectedServer.addr
+      : 'none — will use default servers';
+    renderServers();
+  }
+ 
+  function addCustomServer() {
+    const name = document.getElementById('srv-name').value.trim();
+    const addr = document.getElementById('srv-addr').value.trim();
+    if (!name || !addr) return alert('Enter both a name and address.');
+    const obj = { name, addr };
+    if (currentVersion === '1.8.8') customServers188.push(obj);
+    else customServers1122.push(obj);
+    saveCustom();
+    document.getElementById('srv-name').value = '';
+    document.getElementById('srv-addr').value = '';
+    renderServers();
+  }
+ 
+  function removeServer(e, addr) {
+    e.stopPropagation();
+    if (currentVersion === '1.8.8')
+      customServers188 = customServers188.filter(s => s.addr !== addr);
+    else
+      customServers1122 = customServers1122.filter(s => s.addr !== addr);
+    saveCustom();
+    if (selectedServer && selectedServer.addr === addr) selectedServer = null;
+    renderServers();
+  }
+ 
+  function setVersion(v, btn) {
+    currentVersion = v;
+    selectedServer = null;
+    document.querySelectorAll('.vtab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('selected-label').textContent = 'none — will use default servers';
+    renderServers();
+  }
+ 
+  renderServers();
+ 
+  // ── CACHE ──
+  const DB_NAME = 'EaglerDB_v2';
+  const STORE = 'files';
+  const CACHE_MS = 90 * 24 * 60 * 60 * 1000;
+ 
+  const FILE_188 = 'https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/classes.min.js';
+  const FILE_188_EPK = 'https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/assets.epk';
+  const FILE_1122_XML = 'https://cdn.jsdelivr.net/gh/PlanetDogeCodes/Eagletcraft-1.12@main/source%20file/egc1-12.xml';
+ 
+  function openDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = e => e.target.result.createObjectStore(STORE, { keyPath: 'url' });
+      r.onsuccess = e => res(e.target.result);
+      r.onerror = e => rej(e.target.error);
+    });
+  }
+ 
+  async function getCached(url) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readonly');
+      tx.objectStore(STORE).get(url).onsuccess = async e => {
+        const d = e.target.result;
+        if (d && (Date.now() - d.ts) < CACHE_MS) return res(d.data);
+        try {
+          const r = await fetch(url);
+          const data = await r.text();
+          const db2 = await openDB();
+          const tx2 = db2.transaction(STORE, 'readwrite');
+          tx2.objectStore(STORE).put({ url, data, ts: Date.now() });
+          res(data);
+        } catch(err) { rej(err); }
+      };
+    });
+  }
+ 
+  // ── PROGRESS SIMULATION ──
+  function showLoading(label) {
+    const ov = document.getElementById('loading-overlay');
+    const bar = document.getElementById('progress-bar');
+    const sub = document.getElementById('loading-sub');
+    ov.classList.add('active');
+    sub.textContent = label;
+    bar.style.width = '0%';
+    let p = 0;
+    const iv = setInterval(() => {
+      p += Math.random() * 12;
+      if (p >= 95) { clearInterval(iv); p = 95; }
+      bar.style.width = p + '%';
+    }, 200);
+    return { finish: () => { clearInterval(iv); bar.style.width = '100%'; setTimeout(() => ov.classList.remove('active'), 400); } };
+  }
+ 
+  // ── BUILD SERVERS ARRAY ──
+  function buildServersArray() {
+    const servers = getServers();
+    // if user selected a specific one, put it first
+    if (selectedServer) {
+      const rest = servers.filter(s => s.addr !== selectedServer.addr);
+      return [selectedServer, ...rest];
+    }
+    return servers;
+  }
+ 
+  // ── LAUNCH 1.8.8 ──
+  async function launch188InPage() {
+    const loader = showLoading('Loading EaglercraftX 1.8.8...');
+    try {
+      const [classesJs, fixWebm] = await Promise.all([
+        getCached('https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/classes.min.js'),
+        getCached('https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/fix-webm-duration.js'),
+      ]);
+      loader.finish();
+      showGameScreen();
+ 
+      const container = document.getElementById('game_frame');
+      container.innerHTML = '';
+ 
+      // inject eaglercraftXOpts with our servers
+      window.eaglercraftXOpts = {
+        container: 'game_frame',
+        assetsURI: FILE_188_EPK,
+        localesURI: 'lang/',
+        servers: buildServersArray(),
+      };
+ 
+      const s1 = document.createElement('script'); s1.textContent = classesJs; document.head.appendChild(s1);
+      const s2 = document.createElement('script'); s2.textContent = fixWebm; document.head.appendChild(s2);
+      try { main(); } catch(e) { console.error('EaglercraftX error:', e); }
+    } catch(e) {
+      loader.finish();
+      alert('Failed to load game: ' + e.message);
+    }
+  }
+ 
+  // ── LAUNCH 1.12.2 ──
+  async function launch1122InPage() {
+    const loader = showLoading('Loading Eaglercraft 1.12.2 — this takes a moment...');
+    try {
+      const xml = await getCached(FILE_1122_XML);
+      loader.finish();
+ 
+      // Extract HTML from XML CDATA
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xml, 'text/xml');
+      const cdata = doc.querySelector('Content');
+      let html = cdata ? cdata.textContent : xml;
+ 
+      // Open in new window (1.12.2 needs full doc scope)
+      const w = window.open('', '_blank');
+      if (!w) { alert('Pop-up blocked! Allow pop-ups and try again.'); return; }
+      w.document.open(); w.document.write(html); w.document.close();
+    } catch(e) {
+      loader.finish();
+      alert('Failed to load 1.12.2: ' + e.message);
+    }
+  }
+ 
+  // ── LAUNCH NEW TAB (1.8.8) ──
+  async function launch188NewTab() {
+    const loader = showLoading('Preparing new tab...');
+    try {
+      const [classesJs, fixWebm] = await Promise.all([
+        getCached('https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/classes.min.js'),
+        getCached('https://cdn.jsdelivr.net/gh/bubbls/loltheygotbannedfromjsdelivr@38f40924ae70b843f3d4d0a5dc3d6ba13ca3a461/fix-webm-duration.js'),
+      ]);
+      loader.finish();
+      const servers = buildServersArray();
+      const html = `
+					<!DOCTYPE html>
+					<html>
+						<head>
+							<meta charset="UTF-8">
+								<title>EaglercraftX</title>
+								<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;}</style>
+							</head>
+							<body>
+								<div id="game_frame" style="width:100%;height:100%;"></div>
+								<script>
+window.eaglercraftXOpts={container:"game_frame",assetsURI:"${FILE_188_EPK}",localesURI:"lang/",servers:${JSON.stringify(servers)}};
+
+								</scr` + `ipt>
+								<script>${classesJs}
+								</scr` + `ipt>
+								<script>${fixWebm}
+								</scr` + `ipt>
+								<script>try{main();}catch(e){console.error(e);}
+								</scr` + `ipt>
+							</body>
+						</html>`;
+      const w = window.open('', '_blank');
+      if (!w) { alert('Pop-up blocked!'); return; }
+      w.document.open(); w.document.write(html); w.document.close();
+    } catch(e) {
+      loader.finish();
+      alert('Failed: ' + e.message);
+    }
+  }
+ 
+  // ── ROUTER ──
+  function launchInPage() {
+    if (currentVersion === '1.8.8') launch188InPage();
+    else launch1122InPage(); // 1.12.2 always opens a new tab
+  }
+ 
+  function launchNewTab() {
+    if (currentVersion === '1.8.8') launch188NewTab();
+    else launch1122InPage();
+  }
+ 
+  function showGameScreen() {
+    document.getElementById('launcher').style.display = 'none';
+    document.getElementById('game-screen').classList.add('active');
+  }
+ 
+  function goBack() {
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('launcher').style.display = 'flex';
+    document.getElementById('game_frame').innerHTML = '';
+  }
+
+					</script>
+				</body>
+			</html>
+
+
+
